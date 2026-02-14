@@ -2,6 +2,13 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qsl, urlparse
 
 
+contenido = {
+    '/': 'home.html',
+    '/proyecto/1': '1.html',
+    '/proyecto/2': '2.html',
+    '/proyecto/3': '3.html',
+}
+
 class WebRequestHandler(BaseHTTPRequestHandler):
     def url(self):
         return urlparse(self.path)
@@ -10,14 +17,18 @@ class WebRequestHandler(BaseHTTPRequestHandler):
         return dict(parse_qsl(self.url().query))
 
     def do_GET(self):
-        if self.url().path=='/':
-            with open('home.html') as archivo:
+        print(f'{self.url()}')
+        try:
+            camino = self.url().path
+            ruta = contenido[camino]
+            with open(f'{ruta}') as archivo:
+                html = archivo.read()
                 html = archivo.read()
             self.send_response(200)
             self.send_header("Content-Type", "text/html") 
             self.end_headers() 
             self.wfile.write(html.encode("utf-8"))
-        else:
+        except:
             self.send_error(404,"Página no encontrada")
 
     def get_response(self):
