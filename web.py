@@ -10,14 +10,18 @@ class WebRequestHandler(BaseHTTPRequestHandler):
         return dict(parse_qsl(self.url().query))
 
     def do_GET(self):
-        print(self.query_data())
-        print(self.path)
-        self.send_response(200)
-        self.send_header("Content-Type", "text/html")
-        self.end_headers()
-        self.wfile.write(self.get_response().encode("utf-8"))
+        if self.url().path=='/':
+            with open('home.html') as archivo:
+                html = archivo.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html") 
+            self.end_headers() 
+            self.wfile.write(html.encode("utf-8"))
+        else:
+            self.send_error(404,"Página no encontrada")
 
     def get_response(self):
+
         caminos = ": ".join(f"{c}" for c in self.url().path.split('/') if c!="")
         queries = ", ".join(f"{key}: {value}" for key, value in self.query_data().items())
 
